@@ -13,9 +13,8 @@ RestRequestResult result = await client.GetAsync(uri, cancellationToken);
 Deserialize the response into a model:
 
 ```csharp
-RestRequestResult<Customer> result = await client.GetAsync<Customer>(
-    uri,
-    cancellationToken: cancellationToken);
+RestRequestResult<Customer> result = await client.GetAsync<Customer>(uri,
+                                                                     cancellationToken: cancellationToken);
 ```
 
 ## POST and PUT
@@ -23,24 +22,21 @@ RestRequestResult<Customer> result = await client.GetAsync<Customer>(
 Send a request model without requiring a typed response:
 
 ```csharp
-RestRequestResult result = await client.PostAsync(
-    uri,
-    requestData,
-    cancellationToken: cancellationToken);
+RestRequestResult result = await client.PostAsync(uri,
+                                                  requestData,
+                                                  cancellationToken: cancellationToken);
 ```
 
 Send one model and deserialize another:
 
 ```csharp
-RestRequestResult<Customer> result = await client.PostAsync<Customer, CreateCustomerRequest>(
-    uri,
-    requestData,
-    cancellationToken: cancellationToken);
+RestRequestResult<Customer> result = await client.PostAsync<Customer, CreateCustomerRequest>(uri,
+                                                                                             requestData,
+                                                                                             cancellationToken: cancellationToken);
 
-RestRequestResult<Customer> updated = await client.PutAsync<Customer, UpdateCustomerRequest>(
-    uri,
-    updateData,
-    cancellationToken: cancellationToken);
+RestRequestResult<Customer> updated = await client.PutAsync<Customer, UpdateCustomerRequest>(uri,
+                                                                                             updateData,
+                                                                                             cancellationToken: cancellationToken);
 ```
 
 ## DELETE
@@ -48,9 +44,8 @@ RestRequestResult<Customer> updated = await client.PutAsync<Customer, UpdateCust
 ```csharp
 RestRequestResult result = await client.DeleteAsync(uri, cancellationToken);
 
-RestRequestResult<DeleteReceipt> typedResult = await client.DeleteAsync<DeleteReceipt>(
-    uri,
-    cancellationToken: cancellationToken);
+RestRequestResult<DeleteReceipt> typedResult = await client.DeleteAsync<DeleteReceipt>(uri,
+                                                                                       cancellationToken: cancellationToken);
 ```
 
 All GET, POST, PUT, and DELETE operations also have overloads that accept `RequestHeaders`.
@@ -62,31 +57,27 @@ Use `RestRequest` to select the HTTP method at runtime or to send a custom metho
 ```csharp
 RestRequest request = new(uri, AMDevIT.Restling.Core.HttpMethod.Get);
 
-RestRequestResult<Customer> result = await client.ExecuteRequestAsync<Customer>(
-    request,
-    cancellationToken: cancellationToken);
+RestRequestResult<Customer> result = await client.ExecuteRequestAsync<Customer>(request,
+                                                                                cancellationToken: cancellationToken);
 ```
 
 To send a custom verb, select `HttpMethod.Custom` and provide the verb name:
 
 ```csharp
-RestRequest request = new(
-    uri,
-    AMDevIT.Restling.Core.HttpMethod.Custom,
-    customMethod: "PATCH");
+RestRequest request = new(uri,
+                          AMDevIT.Restling.Core.HttpMethod.Custom,
+                          customMethod: "PATCH");
 ```
 
 For a typed payload, use `RestRequest<TRequest>`:
 
 ```csharp
-RestRequest<UpdateCustomerRequest> request = new(
-    uri,
-    AMDevIT.Restling.Core.HttpMethod.Put,
-    requestData);
+RestRequest<UpdateCustomerRequest> request = new(uri,
+                                                 AMDevIT.Restling.Core.HttpMethod.Put,
+                                                 requestData);
 
-RestRequestResult<Customer> result = await client.ExecuteRequestAsync<Customer, UpdateCustomerRequest>(
-    request,
-    cancellationToken: cancellationToken);
+RestRequestResult<Customer> result = await client.ExecuteRequestAsync<Customer, UpdateCustomerRequest>(request,
+                                                                                                       cancellationToken: cancellationToken);
 ```
 
 Set `ContentMediaType` when the server requires a specific payload content type.
@@ -98,18 +89,16 @@ Use `RestRawRequest` when the body is already serialized or must be sent verbati
 ```csharp
 using AMDevIT.Restling.Core.Network;
 
-RestRawRequest request = new(
-    uri,
-    AMDevIT.Restling.Core.HttpMethod.Post,
-    content: json,
-    contentType: HttpMediaType.ApplicationJson)
+RestRawRequest request = new(uri,
+                             AMDevIT.Restling.Core.HttpMethod.Post,
+                             content: json,
+                             contentType: HttpMediaType.ApplicationJson)
 {
     AcceptType = HttpMediaType.ApplicationJson
 };
 
-RestRequestResult<ApiResponse> result = await client.ExecuteRawRequestAsync<ApiResponse>(
-    request,
-    cancellationToken: cancellationToken);
+RestRequestResult<ApiResponse> result = await client.ExecuteRawRequestAsync<ApiResponse>(request,
+                                                                                         cancellationToken: cancellationToken);
 ```
 
 ## Form URL-encoded requests
@@ -121,14 +110,12 @@ IDictionary<string, string> fields = new Dictionary<string, string>
     ["scope"] = "api.read"
 };
 
-FormUrlEncodedRequest request = new(
-    uri,
-    AMDevIT.Restling.Core.HttpMethod.Post,
-    fields);
+FormUrlEncodedRequest request = new(uri,
+                                    AMDevIT.Restling.Core.HttpMethod.Post,
+                                    fields);
 
-RestRequestResult<TokenResponse> result = await client.ExecuteFormUrlEncodedRequest<TokenResponse>(
-    request,
-    cancellationToken: cancellationToken);
+RestRequestResult<TokenResponse> result = await client.ExecuteFormUrlEncodedRequest<TokenResponse>(request,
+                                                                                                   cancellationToken: cancellationToken);
 ```
 
 ## Binary responses
@@ -136,9 +123,8 @@ RestRequestResult<TokenResponse> result = await client.ExecuteFormUrlEncodedRequ
 Request a byte array to download binary content:
 
 ```csharp
-RestRequestResult<byte[]> result = await client.GetAsync<byte[]>(
-    downloadUri,
-    cancellationToken: cancellationToken);
+RestRequestResult<byte[]> result = await client.GetAsync<byte[]>(downloadUri,
+                                                                 cancellationToken: cancellationToken);
 
 if (result.IsSuccessful && result.Data is not null)
 {

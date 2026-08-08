@@ -8,12 +8,11 @@ Restling enables cookies on its default handler and lets you inject cookies indi
 using AMDevIT.Restling.Core.Cookies;
 using AMDevIT.Restling.Core.Network.Builders;
 
-HttpCookieData sessionCookie = new(
-    "session-id",
-    sessionId,
-    domain: "api.example.com",
-    path: "/",
-    isSecure: true);
+HttpCookieData sessionCookie = new("session-id",
+                                   sessionId,
+                                   domain: "api.example.com",
+                                   path: "/",
+                                   isSecure: true);
 
 HttpClientContextBuilder builder = new();
 builder.AddCookie(sessionCookie);
@@ -29,9 +28,8 @@ You can call `AddCookies` for a collection. The builder also provides `RemoveCoo
 using System.Net;
 
 CookieContainer cookieContainer = new();
-cookieContainer.Add(
-    new Uri("https://api.example.com"),
-    new Cookie("session-id", sessionId));
+cookieContainer.Add(new Uri("https://api.example.com"),
+                    new Cookie("session-id", sessionId));
 
 HttpClientContextBuilder builder = new();
 builder.AddCookieContainer(cookieContainer);

@@ -32,10 +32,9 @@ Available values are:
 Convenience methods accept an optional serializer override:
 
 ```csharp
-RestRequestResult<Customer> result = await client.GetAsync<Customer>(
-    uri,
-    forcePayloadJsonSerializerLibrary: PayloadJsonSerializerLibrary.NewtonsoftJson,
-    cancellationToken: cancellationToken);
+RestRequestResult<Customer> result = await client.GetAsync<Customer>(uri,
+                                                                     forcePayloadJsonSerializerLibrary: PayloadJsonSerializerLibrary.NewtonsoftJson,
+                                                                     cancellationToken: cancellationToken);
 ```
 
 Advanced request objects expose `ForcePayloadJsonSerializerLibrary`:

@@ -23,9 +23,8 @@ using AMDevIT.Restling.Core;
 RestlingClient client = new();
 RestRequestResult<TodoItem> result;
 
-result = await client.GetAsync<TodoItem>(
-    "https://api.example.com/todos/1",
-    cancellationToken: cancellationToken);
+result = await client.GetAsync<TodoItem>("https://api.example.com/todos/1",
+                                         cancellationToken: cancellationToken);
 ```
 
 ## 3. Handle the result
@@ -53,10 +52,9 @@ public sealed record CreateTodoRequest(string Title, bool Completed);
 CreateTodoRequest payload = new("Try Restling", false);
 RestRequestResult<TodoItem> result;
 
-result = await client.PostAsync<TodoItem, CreateTodoRequest>(
-    "https://api.example.com/todos",
-    payload,
-    cancellationToken: cancellationToken);
+result = await client.PostAsync<TodoItem, CreateTodoRequest>("https://api.example.com/todos",
+                                                             payload,
+                                                             cancellationToken: cancellationToken);
 ```
 
 For `PostAsync<TResponse, TRequest>` and `PutAsync<TResponse, TRequest>`, the first generic argument is the response model and the second is the request model.
@@ -69,10 +67,9 @@ using AMDevIT.Restling.Core.Network;
 RequestHeaders headers = new(new AuthenticationHeader("Bearer", accessToken));
 headers.Headers.Add("X-Correlation-ID", correlationId);
 
-RestRequestResult<TodoItem> result = await client.GetAsync<TodoItem>(
-    "https://api.example.com/todos/1",
-    headers,
-    cancellationToken: cancellationToken);
+RestRequestResult<TodoItem> result = await client.GetAsync<TodoItem>("https://api.example.com/todos/1",
+                                                                     headers,
+                                                                     cancellationToken: cancellationToken);
 ```
 
 Use [Client Configuration](Client-Configuration) when headers or other settings should apply to all requests.

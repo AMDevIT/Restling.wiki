@@ -22,16 +22,14 @@ Every Restling operation returns `RestRequestResult` or `RestRequestResult<T>`. 
 ## Standard handling pattern
 
 ```csharp
-RestRequestResult<Customer> result = await client.GetAsync<Customer>(
-    uri,
-    cancellationToken: cancellationToken);
+RestRequestResult<Customer> result = await client.GetAsync<Customer>(uri,
+                                                                     cancellationToken: cancellationToken);
 
 if (!result.IsSuccessful)
 {
-    logger.LogWarning(
-        "Request failed with status {StatusCode}: {Error}",
-        result.StatusCode,
-        result.Exception?.Message);
+    logger.LogWarning("Request failed with status {StatusCode}: {Error}",
+                      result.StatusCode,
+                      result.Exception?.Message);
     return;
 }
 

@@ -25,10 +25,9 @@ RequestHeaders headers = new();
 headers.Headers.Add("X-Correlation-ID", correlationId);
 headers.Headers.Add("If-Match", entityTag);
 
-RestRequestResult<Customer> result = await client.GetAsync<Customer>(
-    uri,
-    headers,
-    cancellationToken: cancellationToken);
+RestRequestResult<Customer> result = await client.GetAsync<Customer>(uri,
+                                                                     headers,
+                                                                     cancellationToken: cancellationToken);
 ```
 
 ## Bearer authentication
@@ -63,10 +62,9 @@ authenticationBuilder.SetPassword(password);
 AuthenticationHeader authentication = authenticationBuilder.Build();
 RequestHeaders headers = new(authentication);
 
-RestRequestResult<Account> result = await client.GetAsync<Account>(
-    uri,
-    headers,
-    cancellationToken: cancellationToken);
+RestRequestResult<Account> result = await client.GetAsync<Account>(uri,
+                                                                   headers,
+                                                                   cancellationToken: cancellationToken);
 ```
 
 The password overloads accept `string`, `SecureString`, or `byte[]`. Prefer a representation compatible with your application's secret-management strategy, and avoid logging credentials or complete authentication values.
