@@ -1,6 +1,7 @@
 # Serialization
 
 Restling can serialize request payloads and deserialize JSON or XML responses. JSON processing supports System.Text.Json and Newtonsoft.Json.
+The extensible content-codec model, including multipart, Problem Details, and optional CSV, is documented in [Content codecs](Content-Codecs).
 
 ## Automatic JSON selection
 

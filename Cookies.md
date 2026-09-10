@@ -1,13 +1,11 @@
 # Cookies
 
-Restling enables cookies on its default handler and lets you inject cookies individually, supply a `CookieContainer`, or persist cookies in a file.
+Restling enables cookies on its default native handler and lets you inject cookies individually, supply a
+`CookieContainer`, or attach an `ICookiesStorageProvider`.
 
 ## Add individual cookies
 
 ```csharp
-using AMDevIT.Restling.Core.Cookies;
-using AMDevIT.Restling.Core.Network.Builders;
-
 HttpCookieData sessionCookie = new("session-id",
                                    sessionId,
                                    domain: "api.example.com",
@@ -16,17 +14,13 @@ HttpCookieData sessionCookie = new("session-id",
 
 HttpClientContextBuilder builder = new();
 builder.AddCookie(sessionCookie);
-
-RestlingClient client = new(builder);
 ```
 
-You can call `AddCookies` for a collection. The builder also provides `RemoveCookie`, `RemoveCookies`, and `ClearCookies`.
+The builder also provides `AddCookies`, `RemoveCookie`, `RemoveCookies`, and `ClearCookies`.
 
-## Supply a CookieContainer
+## Supply a cookie container
 
 ```csharp
-using System.Net;
-
 CookieContainer cookieContainer = new();
 cookieContainer.Add(new Uri("https://api.example.com"),
                     new Cookie("session-id", sessionId));
@@ -35,45 +29,19 @@ HttpClientContextBuilder builder = new();
 builder.AddCookieContainer(cookieContainer);
 ```
 
-The container is assigned to a `SocketsHttpHandler` or `HttpClientHandler` when the selected handler supports cookies.
+The selected native handler uses the same container. Explicit container selection takes precedence over handler setup order;
+without an explicit container, an existing native handler jar is preserved.
 
-## Persist cookies
-
-`CookieStorageProvider` stores Restling cookie data as JSON:
-
-```csharp
-using AMDevIT.Restling.Core.Cookies;
-using AMDevIT.Restling.Core.Cookies.Storage;
-
-CookieStorageProvider storage = new(cookieFilePath, logger);
-
-await storage.AddCookieAsync(sessionCookie, cancellationToken);
-await storage.SaveAsync(cancellationToken);
-```
-
-Load a previously saved file and build a container:
+## Attach a provider
 
 ```csharp
-CookieStorageProvider storage = new(cookieFilePath, logger);
-
-await storage.LoadAsync(cancellationToken);
-CookieContainer cookieContainer = storage.BuildCookieContainer();
-
+CookieStorageProvider storage = new();
 HttpClientContextBuilder builder = new();
-builder.AddCookieContainer(cookieContainer);
+builder.AddCookieStorageProvider(storage);
 ```
 
-`LoadAsync` throws `FileNotFoundException` when the configured file does not exist. Check for the file or handle the exception during first-run initialization.
+The provider owns the live cookie jar used by Restling. It is loaded once before the first request and notified after HTTP
+responses. Restling does not call `SaveAsync` automatically on the basic provider. For automatic or encrypted persistence,
+see [Cookie persistence](Cookie-Persistence).
 
-## Encrypt persisted cookies
-
-Implement `ICookieStorageProviderEncrypter` and pass it to the provider:
-
-```csharp
-CookieStorageProvider storage = new(cookieFilePath, logger, encrypter)
-{
-    Encrypted = true
-};
-```
-
-When `Encrypted` is true, an encrypter is required for both `LoadAsync` and `SaveAsync`. Restling does not prescribe a key-storage mechanism; use the platform's secure storage and protect keys independently from the cookie file.
+Opaque custom or delegating handlers are not introspected; their cookie behavior remains the caller's responsibility.

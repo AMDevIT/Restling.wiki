@@ -48,7 +48,16 @@ The default `SocketsHttpHandler` has `AllowAutoRedirect = false`. Inspect `resul
 
 ## Cookie storage
 
-Plain `CookieStorageProvider` files contain JSON cookie values. For sensitive cookies, provide an `ICookieStorageProviderEncrypter`, set `Encrypted = true`, and keep encryption keys outside the cookie file.
+Plain JSON cookie storage is suitable only for non-sensitive data. The optional JSON and SQLite providers support application
+encryption with AES-256-GCM and an application-supplied key protector. Keep the protecting key in platform secure storage.
+Application encryption is not whole-database encryption; file metadata, record counts, and file structure can remain visible.
+See [Cookie persistence](Cookie-Persistence).
+
+## Proxies
+
+Treat proxy URIs and credentials as secrets. Do not put credentials in a proxy URI; configure native proxy credentials through
+the handler. Review [Proxy routing](Proxy-Routing) before enabling request-specific direct routes, especially for untrusted
+URLs, because direct routing bypasses both explicit and system proxies.
 
 ## Logging
 

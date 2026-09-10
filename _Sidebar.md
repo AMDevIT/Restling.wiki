@@ -1,5 +1,3 @@
-**Restling Wiki**
-
 - [Home](Home)
 - [Installation](Installation)
 - [Quick Start](Quick-Start)
@@ -7,8 +5,14 @@
 - [Client Configuration](Client-Configuration)
 - [Headers and Authentication](Headers-and-Authentication)
 - [Serialization](Serialization)
+- [Content codecs](Content-Codecs)
 - [Cookies](Cookies)
+- [Cookie persistence](Cookie-Persistence)
+- [Multipart](Multipart)
+- [Proxy routing](Proxy-Routing)
+- [Ownership and disposal](Ownership-and-Disposal)
 - [Responses and Errors](Responses-and-Errors)
+- [Experimental status mapping](Experimental-Status-Mapping)
 - [Security](Security)
 
 ---

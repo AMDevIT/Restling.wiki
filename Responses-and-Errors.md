@@ -1,81 +1,31 @@
-# Responses and Errors
+# Responses and errors
 
-Every Restling operation returns `RestRequestResult` or `RestRequestResult<T>`. The typed result inherits all untyped metadata and adds `Data`.
+Every buffered operation returns `RestRequestResult` or `RestRequestResult<T>`. The result retains status code, elapsed time,
+headers, redirect location, content type, charset, string content, raw bytes, decoded data, and exceptions.
 
-## Result properties
+## Buffered and streaming execution
 
-| Property | Description |
-| --- | --- |
-| `IsSuccessful` | Whether no exception occurred and the HTTP status is recognized as successful. |
-| `StatusCode` | Nullable HTTP status code. It can be null when no response was received. |
-| `Data` | Deserialized value on `RestRequestResult<T>`. |
-| `Content` | Response content represented as a string. Binary data is represented as Base64. |
-| `RawContent` | Original response body bytes. |
-| `RetrievedContent` | Decoded content, binary flag, and parsed media type. |
-| `ContentType` | Response media type. |
-| `CharSet` | Parsed response charset. |
-| `Elapsed` | Request execution duration. |
-| `ResponseHeaders` | Read-only response headers and redirect location. |
-| `Exception` | Execution or decoding exception captured by Restling. |
-| `Request` | The `RestRequest` associated with the result. |
+Buffered send, transport, and decoding failures are represented in the result. Streaming APIs, including
+`multipart/x-mixed-replace`, preserve exception propagation and release the response when enumeration ends or stops early.
 
-## Standard handling pattern
+The HTTP pipeline centralizes sending, timing, decoding, logging, response disposal, and request-specific transport selection.
+It does not dispose a shared `HttpClientContext` unless ownership says it should.
 
-```csharp
-RestRequestResult<Customer> result = await client.GetAsync<Customer>(uri,
-                                                                     cancellationToken: cancellationToken);
+## Successful and failed responses
 
-if (!result.IsSuccessful)
-{
-    logger.LogWarning("Request failed with status {StatusCode}: {Error}",
-                      result.StatusCode,
-                      result.Exception?.Message);
-    return;
-}
+Use `IsSuccessful`, `StatusCode`, `Exception`, `Content`, `RawContent`, and `Headers` together. HTTP failures retain their
+metadata; a transport or decoding exception does not erase the server response. Historical serializer and null-payload
+compatibility rules are preserved across convenience methods and explicit request objects.
 
-if (result.Data is null)
-{
-    logger.LogWarning("The response was successful but contained no customer data.");
-    return;
-}
+## Problem Details
 
-Customer customer = result.Data;
-```
+RFC 9457 JSON Problem Details can be decoded when the response content type is supported. Standard members are validated and
+extension members are retained. Inspect the problem details together with the HTTP status and raw content.
 
-Do not assume that `StatusCode` or `Data` is present. Network failures can produce an exception without an HTTP status, and a successful response may have no body.
+## Truncated response recovery
 
-## Successful status codes
+When a request-specific direct or custom transport fails with `HttpRequestError.ResponseEnded`, Restling evicts that cached
+alternative transport. The next request creates a fresh handler and connection pool. The default context transport is not
+invalidated and Restling does not retry automatically.
 
-`IsSuccessful` currently recognizes these values:
-
-- 200 OK
-- 201 Created
-- 202 Accepted
-- 203 Non-Authoritative Information
-- 204 No Content
-- 205 Reset Content
-- 206 Partial Content
-- 207 Multi-Status
-- 208 Already Reported
-- 226 IM Used
-
-Other status codes return `IsSuccessful == false`, even when the server's semantics treat them specially.
-
-## Headers and redirects
-
-```csharp
-IEnumerable<string>? values;
-
-if (result.ResponseHeaders.Headers.TryGetValue("ETag", out values))
-{
-    Console.WriteLine(string.Join(", ", values));
-}
-
-Console.WriteLine(result.ResponseHeaders.RedirectLocation);
-```
-
-The default `SocketsHttpHandler` disables automatic redirects, allowing the caller to inspect `RedirectLocation`. You can enable redirects through [Client Configuration](Client-Configuration).
-
-## Cancellation
-
-Pass a `CancellationToken` to every async call. Treat cancellation distinctly when your application needs separate user feedback; inspect `Exception` for the captured cancellation error.
+See [Experimental status mapping](Experimental-Status-Mapping) for the development-only response mapping API.

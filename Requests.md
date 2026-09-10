@@ -2,6 +2,9 @@
 
 `RestlingClient` provides convenience methods for common REST operations and execution methods for advanced request objects.
 
+All direct GET, POST, PUT, and DELETE variants support typed or untyped responses, request headers, serializer selection, and
+optional [per-request proxy routing](Proxy-Routing). `CancellationToken` is the final argument in proxy-enabled overloads.
+
 ## GET
 
 Return response metadata and content without deserializing a model:
@@ -133,3 +136,8 @@ if (result.IsSuccessful && result.Data is not null)
 ```
 
 See [Serialization](Serialization) for payload selection and [Headers and Authentication](Headers-and-Authentication) for request-specific headers.
+
+## Multipart requests
+
+Use `MultipartRequest` for text, object, stream, and arbitrary content parts. See [Multipart](Multipart) for reusable request
+content, buffered multipart responses, nested entities, and mixed-replace streaming.

@@ -1,55 +1,20 @@
-# Client Configuration
+# Client configuration
 
-`HttpClientContextBuilder` configures the `HttpClient`, handler, headers, cookies, and timeout used by a `RestlingClient`.
-
-## Basic configuration
+`HttpClientContextBuilder` configures the `HttpClient`, handler, headers, cookies, codecs, proxy, timeout, and optional
+cookie storage used by a `RestlingClient`.
 
 ```csharp
-using AMDevIT.Restling.Core;
-using AMDevIT.Restling.Core.Network.Builders;
-
 HttpClientContextBuilder builder = new();
-
 builder.AddUserAgent("MyApp/1.0")
        .AddDefaultHeader("X-App-Version", "1.0.0")
        .AddAuthenticationHeader("Bearer", accessToken)
        .SetTimeout(TimeSpan.FromSeconds(30));
 
-RestlingClient client = new(builder);
+using RestlingClient client = new(builder);
 ```
-
-The builder is mutable and its methods return the same instance for chaining.
-
-## Handlers
 
 When no handler is supplied, `Build()` creates a `SocketsHttpHandler` with cookies enabled and automatic redirects disabled.
-
-Configure the automatically created handler:
-
-```csharp
-builder.ConfigureHandler(handler =>
-{
-    if (handler is SocketsHttpHandler socketsHandler)
-    {
-        socketsHandler.AllowAutoRedirect = true;
-        socketsHandler.PooledConnectionLifetime = TimeSpan.FromMinutes(5);
-    }
-});
-```
-
-Or supply a handler directly:
-
-```csharp
-SocketsHttpHandler handler = new()
-{
-    AllowAutoRedirect = false,
-    UseCookies = true
-};
-
-builder.AddHandler(handler, diposeHandler: true);
-```
-
-The parameter is currently named `diposeHandler` in the public API. When it is `true`, the `HttpClient` owns and disposes the supplied handler.
+Use `ConfigureHandler` for native handler settings, or `AddHandler` to supply an existing handler.
 
 ## Builder operations
 
@@ -60,35 +25,32 @@ The parameter is currently named `diposeHandler` in the public API. When it is `
 | Authentication | `AddAuthenticationHeader`, `RemoveAuthenticationHeader` |
 | Timeout | `SetTimeout` |
 | Handler | `AddHandler`, `ConfigureHandler` |
+| Proxy | `AddProxy`, `AddRequestHandlerFactory` |
+| Content codecs | `AddCodec` |
 | Cookie container | `AddCookieContainer`, `ClearCookieContainer` |
 | Individual cookies | `AddCookie`, `AddCookies`, `RemoveCookie`, `RemoveCookies`, `ClearCookies` |
+| Cookie provider | `AddCookieStorageProvider` |
 
 ## Logging
 
-Pass any `Microsoft.Extensions.Logging.ILogger` implementation to the client:
-
-```csharp
-RestlingClient client = new(builder, logger)
-{
-    EnableVerboseLogging = false
-};
-```
-
-`EnableVerboseLogging` controls detailed trace logging and defaults to `true`. Trace messages can include request URIs, authentication and custom header values, and serialized request payloads. Disable it when those values are sensitive, and configure production logging levels accordingly.
+Pass an `ILogger` to the client. `EnableVerboseLogging` controls detailed trace logging and defaults to `true`. Disable it
+when request URIs, authentication headers, custom headers, or serialized payloads could contain sensitive data.
 
 ## Lifetime and disposal
 
-`RestlingClient` implements `IDisposable`. Its `DisposeContext` property determines whether disposing the client also disposes its `HttpClientContext`:
+A client created with its default constructor or a builder owns the generated context. A client receiving an existing context
+borrows it by default:
 
 ```csharp
-RestlingClient client = new(builder)
+HttpClientContext sharedContext = builder.Build();
+using (RestlingClient client = new(sharedContext))
 {
-    DisposeContext = true
-};
+    await client.GetAsync(uri);
+}
+
+// sharedContext remains available.
 ```
 
-Choose ownership deliberately. Do not dispose a shared context while another client is still using it.
-
-## Access the context
-
-The built context is available through `client.ClientContext`. It exposes the underlying `HttpClient`, handler, and cookie container for scenarios not covered by the builder.
+Select `RestlingClientContextOwnership.Owned` when the client should dispose the supplied context. `DisposeContext` remains a
+Boolean compatibility alias. `HttpClientContextOwnership` independently controls `HttpClient` and handler disposal; supplied
+handlers are borrowed by default, while builder-created transports are owned.
